@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AirGrip • Gesture replay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1016;color:#f2f5fa;font:15px -apple-system,system-ui,sans-serif}
+main{max-width:1170px;margin:auto;padding:30px 4vw}
+header,section,nav,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,section,footer{justify-content:space-between}
+header{color:#80edd2;letter-spacing:1.6px;text-transform:uppercase;font-size:12px;font-weight:650}
+h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1px;margin:.45em 0}
+small,footer,p{color:#adbacb;font-size:13px}p{line-height:1.55}nav{gap:6px;margin:8px 0 20px}
+button,select{border:1px solid #384250;border-radius:9px;padding:9px 13px;background:#18212c;color:inherit;cursor:pointer;font:inherit}
+button:hover,button[aria-pressed=true]{background:#224942;border-color:#7ceace}
+#play{background:#79e8c9;color:#0d211c;font-weight:650;min-width:82px}
+#view{background:radial-gradient(ellipse at 50% 80%,#1b2c3a,#111923 80%);border:1px solid #293847;border-radius:14px;display:block;width:100%;height:auto;max-height:47vh;object-fit:contain}
+.controls{margin:14px 0}output{font:14px ui-monospace,monospace;margin-left:auto}
+input{width:100%;accent-color:#7de8cb;margin:6px 0;cursor:pointer}
+.row{display:grid;grid-template-columns:85px auto 38px;align-items:center;gap:10px;margin:6px 0}
+.row canvas{width:100%;height:30px;cursor:pointer;border-radius:5px;background:#151e29}
+b{text-align:right;font-variant-numeric:tabular-nums}
+footer{margin:15px 0;justify-content:flex-start;gap:22px}footer span:before{content:"";display:inline-block;width:9px;height:9px;background:var(--color);margin-right:6px;border-radius:50%}
+#now{font-size:14px;color:#c9d3df}
+@media(max-width:620px){main{padding:18px 12px}.controls{gap:5px}button,select{padding:7px 9px}output{font-size:12px}.row{grid-template-columns:68px auto 30px}}
+</style>
+<main>
+<header>AirGrip <small>Local landmark replay</small></header>
+<section><h1 id="title"></h1><span id="now"></span></section>
+<nav aria-label="Case"></nav>
+<canvas id="view" width="1920" height="1080" aria-label="Tracked hand positions"></canvas>
+<div class="controls"><button id="play">Play</button><button id="back" aria-label="Previous frame">−1</button><button id="forward" aria-label="Next frame">+1</button>
+<select aria-label="Playback speed" id="rate"><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option></select><output id="time"></output></div>
+<input aria-label="Frame" id="seek" type="range" min="0" value="0">
+<div class="row">Live <canvas id="live" width="1800" height="60"></canvas><b id="a"></b></div>
+<div class="row">Tuned <canvas id="replay" width="1800" height="60"></canvas><b id="b"></b></div>
+<footer></footer>
+<p>Each mark is a command start or one zoom step. Click either track to jump. Space plays and pauses. Arrow keys step one frame. Empty frames mean no hand landmarks were available. The outlines use recorded positions only. No camera or desktop access is needed.</p>
+</main>
+<script>
+const clips=/*DATA*/, $=s=>document.querySelector(s), labels=['Grab','Scroll','Zoom in','Zoom out'], colors=['#65e4bc','#89b7ff','#ffc876','#d1a1ff'];
+let clip,frame=0,running=false,wall=0,elapsed=0;
+for(let i=0;i<labels.length;i++){const token=document.createElement('span');token.style.setProperty('--color',colors[i]);token.textContent=labels[i];$('footer').append(token)}
+function select(i){
+ pause();clip=clips[i];frame=0;
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ $('#title').textContent=clip.name;$('#seek').max=clip.times.length-1;
+ $('#a').textContent=clip.live.length;$('#b').textContent=clip.replay.length;draw();
+}
+clips.forEach((c,i)=>{const b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0');b.title=c.name;b.setAttribute('aria-label',c.name);b.onclick=()=>select(i);$('nav').append(b)});
+function draw(){
+ const ctx=$('#view').getContext('2d'),t=clip.times[frame],end=clip.times.at(-1);
+ ctx.clearRect(0,0,1920,1080);ctx.fillStyle='#435569';
+ for(let y=60;y<1080;y+=80)for(let x=40;x<1920;x+=80)ctx.fillRect(x,y,3,3);
+ const hands=clip.frames[frame].filter(h=>h.some(x=>x>=0)).sort((a,b)=>a[18]-b[18]);
+ if(!hands.length){ctx.fillStyle='#a2b0c2';ctx.font='40px system-ui';ctx.textAlign='center';ctx.fillText('No hand tracked',960,550)}
+ for(const h of hands){
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const path of [[0,5,9,13,17,0],[0,1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]]){
+ ctx.lineWidth=10;ctx.strokeStyle='#6fbbcb';ctx.beginPath();let prev=false;
+ for(const i of path){const x=h[i*2],y=h[i*2+1];if(x<0){prev=false;continue}if(prev)ctx.lineTo(x,y);else ctx.moveTo(x,y);prev=true}ctx.stroke()}
+ for(let i=0;i<21;i++){const x=h[i*2],y=h[i*2+1];if(x<0)continue;ctx.beginPath();ctx.arc(x,y,i===8||i===4?17:10,0,Math.PI*2);ctx.fillStyle=i===8?'#ffc876':i===4?'#77eccb':'#e2f4ff';ctx.fill()}
+ }
+ $('#seek').value=frame;$('#time').textContent=(t/1000).toFixed(2)+' / '+(end/1000).toFixed(2)+' s';
+ const status=[];
+ for(const key of ['live','replay']){
+ const c=$('#'+key).getContext('2d');c.clearRect(0,0,1800,60);let text='—';
+ for(const [i,j] of clip[key]){c.fillStyle=colors[j];c.fillRect(clip.times[i]/end*1794,9,6,42);if(i<=frame&&t-clip.times[i]<380)text=labels[j]}
+ c.fillStyle='white';c.fillRect(t/end*1796,0,4,60);status.push((key==='live'?'Live  ':'Tuned  ')+text)}
+ $('#now').textContent=status.join('     ·     ');
+}
+function pause(){running=false;$('#play').textContent='Play'}
+function jump(n){pause();frame=Math.max(0,Math.min(n,clip.times.length-1));draw()}
+function update(now){if(!running)return;elapsed+=(now-wall)*Number($('#rate').value);wall=now;const old=frame;while(frame+1<clip.times.length&&clip.times[frame+1]<=elapsed)frame++;if(old!==frame)draw();if(frame===clip.times.length-1)pause();else requestAnimationFrame(update)}
+function play(){if(running){pause();return}if(frame===clip.times.length-1)jump(0);wall=performance.now();elapsed=clip.times[frame];running=true;$('#play').textContent='Pause';requestAnimationFrame(update)}
+$('#play').onclick=play;$('#back').onclick=()=>jump(frame-1);$('#forward').onclick=()=>jump(frame+1);$('#seek').oninput=e=>jump(Number(e.target.value));
+for(const c of document.querySelectorAll('.row canvas'))c.onclick=e=>{let t=clip.times.at(-1)*e.offsetX/c.clientWidth;const i=clip.times.findIndex(x=>x>=t);jump(i<0?clip.times.length-1:i)};
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();play()}else if(e.code==='ArrowRight'||e.code==='ArrowLeft'){e.preventDefault();jump(frame+(e.code==='ArrowRight'?1:-1))}};
+select(0);
+</script></html>
