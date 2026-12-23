@@ -1,0 +1,50 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = { };
+	objectVersion = 56;
+	objects = {
+		9716B04009667F895F690D52 = {isa = PBXBuildFile; fileRef = 4C41D1B842C4E877F5660619; };
+		F4B83020A6B29251BDEA7D76 = {isa = PBXBuildFile; fileRef = B16BBCA4A5CD669FF465DE1F; };
+		33F32828E9FBD8E8B688C051 = {isa = PBXBuildFile; fileRef = AD1B5FEA7DE4BF1805C303AB; };
+		13B54622CB55A4AB79631AAF = {isa = PBXBuildFile; fileRef = D16B1DB16685E850E06703E4; };
+		76DD18A0B01CB800584D83CD = {isa = PBXBuildFile; fileRef = 8500DE2E326A25FC06D8B3F5; };
+		57E7DFDD82A83B0BBA082ACE = {isa = PBXBuildFile; fileRef = B7998FB9425D7BEB14130712; };
+		53D3C1FE0052C0F0DBB69C29 = {isa = PBXBuildFile; fileRef = 49DB6BA926051372755DDB58; };
+		82E386AC1142CEFF5FE0237A = {isa = PBXBuildFile; fileRef = 133E9C28E7D129A2A1F63960; };
+		50CE9DB43A3A8EA0BA5F7F8F = {isa = PBXBuildFile; fileRef = 36C690F6A1D79F48C4AB4858; };
+		1967CA4512241D8931733632 = {isa = PBXBuildFile; fileRef = 30C43FD433E2CD6B9C5BC088; };
+		993059D52650B960396EB8E0 = {isa = PBXBuildFile; fileRef = DB1D2E025603431E79602523; };
+		4CF796D88C444D27DA4A4416 = {isa = PBXBuildFile; fileRef = 08557CC7C79F6F553FDFD727; };
+		4C41D1B842C4E877F5660619 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Gesture.swift"; path = "Gesture.swift"; sourceTree = SOURCE_ROOT; };
+		B16BBCA4A5CD669FF465DE1F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Natural.swift"; path = "Natural.swift"; sourceTree = SOURCE_ROOT; };
+		AD1B5FEA7DE4BF1805C303AB = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Express.swift"; path = "Express.swift"; sourceTree = SOURCE_ROOT; };
+		D16B1DB16685E850E06703E4 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Smoothing.swift"; path = "Smoothing.swift"; sourceTree = SOURCE_ROOT; };
+		8500DE2E326A25FC06D8B3F5 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Fist.swift"; path = "Fist.swift"; sourceTree = SOURCE_ROOT; };
+		B7998FB9425D7BEB14130712 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Dial.swift"; path = "Dial.swift"; sourceTree = SOURCE_ROOT; };
+		49DB6BA926051372755DDB58 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DialHUD.swift"; path = "DialHUD.swift"; sourceTree = SOURCE_ROOT; };
+		133E9C28E7D129A2A1F63960 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Camera.swift"; path = "Camera.swift"; sourceTree = SOURCE_ROOT; };
+		36C690F6A1D79F48C4AB4858 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Desktop.swift"; path = "Desktop.swift"; sourceTree = SOURCE_ROOT; };
+		30C43FD433E2CD6B9C5BC088 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Controller.swift"; path = "Controller.swift"; sourceTree = SOURCE_ROOT; };
+		DB1D2E025603431E79602523 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Permission.swift"; path = "Permission.swift"; sourceTree = SOURCE_ROOT; };
+		08557CC7C79F6F553FDFD727 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "UI.swift"; path = "UI.swift"; sourceTree = SOURCE_ROOT; };
+EDC3329617CD1C03A7B77AEF = {isa = PBXFileReference; lastKnownFileType = image.icns; path = "Artwork/AppIcon.icns"; sourceTree = SOURCE_ROOT; };
+39A3A1B2F6AFF0206DB74EBE = {isa = PBXBuildFile; fileRef = EDC3329617CD1C03A7B77AEF; };
+9B363135795D8A2A99F644FC = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (39A3A1B2F6AFF0206DB74EBE,); runOnlyForDeploymentPostprocessing = 0; };
+		F1D202BE1157B089A5DC688E = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = "Signing.xcconfig"; sourceTree = SOURCE_ROOT; };
+		6F76548269ABB231EB104C09 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AirGrip.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		960FDBDE0597935E3EC5669E = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = ( ); runOnlyForDeploymentPostprocessing = 0; };
+		06B968D6425F3AE37C9A0F1F = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = ( 9716B04009667F895F690D52, F4B83020A6B29251BDEA7D76, 33F32828E9FBD8E8B688C051, 13B54622CB55A4AB79631AAF, 76DD18A0B01CB800584D83CD, 57E7DFDD82A83B0BBA082ACE, 53D3C1FE0052C0F0DBB69C29, 82E386AC1142CEFF5FE0237A, 50CE9DB43A3A8EA0BA5F7F8F, 1967CA4512241D8931733632, 993059D52650B960396EB8E0, 4CF796D88C444D27DA4A4416, ); runOnlyForDeploymentPostprocessing = 0; };
+		E982E61141B0DE948E4B8B6B = {isa = PBXGroup; children = ( 6F76548269ABB231EB104C09, ); name = Products; sourceTree = "<group>"; };
+		2342326883792F300BE60E4F = {isa = PBXGroup; children = ( 4C41D1B842C4E877F5660619, B16BBCA4A5CD669FF465DE1F, AD1B5FEA7DE4BF1805C303AB, D16B1DB16685E850E06703E4, 8500DE2E326A25FC06D8B3F5, B7998FB9425D7BEB14130712, 49DB6BA926051372755DDB58, 133E9C28E7D129A2A1F63960, 36C690F6A1D79F48C4AB4858, 30C43FD433E2CD6B9C5BC088, DB1D2E025603431E79602523, 08557CC7C79F6F553FDFD727, EDC3329617CD1C03A7B77AEF, F1D202BE1157B089A5DC688E, E982E61141B0DE948E4B8B6B, ); sourceTree = "<group>"; };
+		20D1CCBEB7230C3F78959B2A = {isa = PBXNativeTarget; buildConfigurationList = C3116BD94F26E8859D3D7A74; buildPhases = ( 06B968D6425F3AE37C9A0F1F, 960FDBDE0597935E3EC5669E, 9B363135795D8A2A99F644FC, ); buildRules = ( ); dependencies = ( ); name = "AirGrip"; productName = "AirGrip"; productReference = 6F76548269ABB231EB104C09; productType = "com.apple.product-type.application"; };
+		6B282D3D830B5B71C7EE5E59 = {isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = 1D449DEE44C4A94C37D7BEA5; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = ( en, Base, ); mainGroup = 2342326883792F300BE60E4F; productRefGroup = E982E61141B0DE948E4B8B6B; projectDirPath = ""; projectRoot = ""; targets = ( 20D1CCBEB7230C3F78959B2A, ); };
+		E6F3CC88B853D46B39D30AF8 = {isa = XCBuildConfiguration; baseConfigurationReference = F1D202BE1157B089A5DC688E; buildSettings = { SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 14.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = wholemodule; ONLY_ACTIVE_ARCH = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Debug; };
+		793920FB1936EE8909B60641 = {isa = XCBuildConfiguration; baseConfigurationReference = F1D202BE1157B089A5DC688E; buildSettings = { SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 14.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; SWIFT_COMPILATION_MODE = wholemodule; ONLY_ACTIVE_ARCH = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; DEBUG_INFORMATION_FORMAT = dwarf; }; name = Release; };
+		08952F48F9E99E3D4E66D773 = {isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_MODULE_NAME = AirGrip; PRODUCT_BUNDLE_IDENTIFIER = "$(AIRGRIP_ID)"; CODE_SIGN_STYLE = Manual; PROVISIONING_PROFILE_SPECIFIER = ""; ENABLE_HARDENED_RUNTIME = NO; ENABLE_APP_SANDBOX = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "Info.plist"; }; name = Debug; };
+		475AF06CDBD822DA2E7B027D = {isa = XCBuildConfiguration; buildSettings = { PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_MODULE_NAME = AirGrip; PRODUCT_BUNDLE_IDENTIFIER = "$(AIRGRIP_ID)"; CODE_SIGN_STYLE = Manual; PROVISIONING_PROFILE_SPECIFIER = ""; ENABLE_HARDENED_RUNTIME = NO; ENABLE_APP_SANDBOX = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "Info.plist"; }; name = Release; };
+		1D449DEE44C4A94C37D7BEA5 = {isa = XCConfigurationList; buildConfigurations = ( E6F3CC88B853D46B39D30AF8, 793920FB1936EE8909B60641, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C3116BD94F26E8859D3D7A74 = {isa = XCConfigurationList; buildConfigurations = ( 08952F48F9E99E3D4E66D773, 475AF06CDBD822DA2E7B027D, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 6B282D3D830B5B71C7EE5E59;
+}

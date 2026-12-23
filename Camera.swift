@@ -22,6 +22,23 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
   private var take: GestureTake?
   private var saved: ((Bool) -> Void)?
   private var receive: ((Reading) -> Void)?
+  // Capture at 60 fps halves the longest possible exposure, so a moving hand
+  // blurs less. The recognizer still gets about 30 frames a second, the rate
+  // its timing was tuned for. Coordinates stay in the original 1920 scale.
+  private var fast = false
+  private var lastFrame = CMTime.invalid
+  private var smoothing: Smoothing?
+  static func fastFormat(_ device: AVCaptureDevice) -> (AVCaptureDevice.Format, CMTime)? {
+    for format in device.formats {
+      let d = CMVideoFormatDescriptionGetDimensions(format.formatDescription)
+      guard d.width == 1280, d.height == 720 else { continue }
+      for range in format.videoSupportedFrameRateRanges
+      where range.maxFrameRate >= 59 && range.maxFrameRate <= 61 {
+        return (format, range.minFrameDuration)
+      }
+    }
+    return nil
+  }
   static func devices() -> [AVCaptureDevice] {
     AVCaptureDevice.DiscoverySession(
       deviceTypes: [.external, .builtInWideAngleCamera], mediaType: .video, position: .unspecified
@@ -94,7 +111,25 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
       handler = VNSequenceRequestHandler()
       receive = send
       output.setSampleBufferDelegate(self, queue: queue)
+      let settings = UserDefaults.standard
+      smoothing = movie == nil && !settings.bool(forKey: "noSmoothing") ? Smoothing() : nil
+      fast = false
+      lastFrame = .invalid
+      // Keep the device locked until the session runs, or macOS restores the
+      // format chosen by the session preset.
+      var locked = false
+      if movie == nil, !auxiliary, !settings.bool(forKey: "noFast"),
+        let (format, interval) = Self.fastFormat(camera),
+        (try? camera.lockForConfiguration()) != nil
+      {
+        locked = true
+        camera.activeFormat = format
+        camera.activeVideoMinFrameDuration = interval
+        camera.activeVideoMaxFrameDuration = interval
+        fast = true
+      }
       session.startRunning()
+      if locked { camera.unlockForConfiguration() }
       if !session.isRunning { fail() }
     }
   }
@@ -109,8 +144,14 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     from connection: AVCaptureConnection
   ) {
     guard let image = CMSampleBufferGetImageBuffer(buffer) else { return }
+    if fast {
+      let stamp = CMSampleBufferGetPresentationTimeStamp(buffer)
+      if lastFrame.isNumeric, stamp > lastFrame, (stamp - lastFrame).seconds < 0.024 { return }
+      lastFrame = stamp
+    }
     let t = CACurrentMediaTime()
-    let size = CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image))
+    var size = CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image))
+    if fast { size = CGSize(width: 1920, height: 1920 * size.height / size.width) }
     let mark: (Double, Bool)?
     do { mark = try take?.append(buffer, size) } catch {
       receive?(Reading(time: t, points: [], size: .zero, issue: "Movie write failed"))
@@ -128,7 +169,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     do {
       try handler.perform([request], on: image, orientation: .up)
       let hands = request.results ?? []
-      let candidates = try hands.map { obs -> Joints in
+      let found = try hands.map { obs -> Joints in
         let all = try obs.recognizedPoints(.all)
         let keys: [VNHumanHandPoseObservation.JointName] = [
           .wrist, .thumbCMC, .thumbMP, .thumbIP, .thumbTip, .indexMCP, .indexPIP, .indexDIP,
@@ -141,6 +182,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
         }
         return points
       }
+      let candidates = smoothing?.read(found, time: t) ?? found
       deliver(
         candidates.count == 1 ? candidates[0] : [],
         candidates.isEmpty ? "Show a hand" : candidates.count > 1 ? "Use one hand" : nil, candidates

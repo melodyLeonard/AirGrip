@@ -9,7 +9,7 @@ import Foundation
 // whether a pinch is open or closed, so only measured tips may do that.
 // Wrist and knuckles get a speed-adaptive filter: steady when the hand is
 // still, about one millisecond of lag when it moves.
-struct Steady {
+struct Smoothing {
   static let palm = [0, 5, 9, 13, 17]
   private static let tips: Set<Int> = [4, 8]
   private static let hold = 0.10
@@ -28,7 +28,7 @@ struct Steady {
       speed = Array(repeating: .zero, count: hand.count)
       seen = hand.map { $0 == nil ? -9 : t }
       time = t
-      span = Steady.span(hand)
+      span = Smoothing.span(hand)
       if let a = hand[4], let b = hand[8], let span, (a - b).length < 0.5 * span { grip = t }
     }
   }

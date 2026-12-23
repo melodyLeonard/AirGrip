@@ -1,7 +1,7 @@
 import Foundation
 
 // Replays saved hand landmarks through the real recognizer twice: as recorded,
-// then through Steady. No camera and no input events.
+// then through the smoothing and fist grab. No camera and no input events.
 struct Row: Decodable {
   let t: Double
   let cue: String?
@@ -16,10 +16,10 @@ struct Tally {
   var starts = 0, breaks = 0, zooms = 0, activeFrames = 0
   var travel = 0.0
 }
-@main struct SteadyCheck {
+@main struct ReplayCheck {
   static func run(_ rows: [Row], _ mode: Int) -> [Tally] {
     var engine = Express()
-    var filter = Steady()
+    var filter = Smoothing()
     var fist = Fist()
     filter.repair = mode == 1 || mode >= 3
     filter.filter = mode == 2 || mode >= 3
@@ -37,7 +37,7 @@ struct Tally {
         // Self-paced attempts are separate. Timed cues are one continuous take.
         if row.attempt != nil {
           engine = Express()
-          filter = Steady()
+          filter = Smoothing()
           fist = Fist()
           filter.repair = mode == 1 || mode >= 3
           filter.filter = mode == 2 || mode >= 3
@@ -116,7 +116,7 @@ struct Tally {
       var names = [String]()
       for row in usable where names.last != key(row) { names.append(key(row)) }
       let modes = [0, 4, 5].map { run(usable, $0) }
-      say("each value: original / steady / steady + fist")
+      say("each value: original / smoothed / smoothed + fist")
       for i in names.indices {
         func line(_ f: (Tally) -> Int) -> String {
           modes.map { String(f($0[i])) }.joined(separator: "/")

@@ -15,6 +15,5 @@ xcuserdata/
 .env*
 __pycache__/
 .update.*
-Steady/_old/
-Steady/results/
-Steady/SteadyCheck.xcodeproj/
+Steady/
+Local.xcconfig

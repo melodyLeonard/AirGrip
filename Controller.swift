@@ -94,7 +94,7 @@ final class Controller: ObservableObject {
   @Published var live = false
   @Published var enabled = false
   @Published var trusted = AXIsProcessTrusted()
-  @Published var note = "Practice safely before enabling control."
+  @Published var note = "Turn it on and raise a hand to begin."
   @Published var state = "Camera off"
   @Published var shape = "No hand"
   @Published var points = [CGPoint?]()
@@ -107,6 +107,34 @@ final class Controller: ObservableObject {
   @Published var counts = [String: Int]()
   @Published var demo = false
   private var engine = GestureEngine()
+  private var dial = Dial()
+  private var fist = Fist()
+  @Published var useFist = !UserDefaults.standard.bool(forKey: "noFist") {
+    didSet {
+      UserDefaults.standard.set(!useFist, forKey: "noFist")
+      release()
+    }
+  }
+  private let dialHUD = DialHUD()
+  private var dialBalance = 0.0, dialStepAt = -9.0
+  private var dialTarget: CGPoint?
+  // The dial replaces the older one-hand zoom unless that is switched back on.
+  @Published var useDial = !UserDefaults.standard.bool(forKey: "noDial") {
+    didSet {
+      UserDefaults.standard.set(!useDial, forKey: "noDial")
+      release()
+    }
+  }
+  @Published var fanZoom = UserDefaults.standard.bool(forKey: "fanZoom") {
+    didSet {
+      UserDefaults.standard.set(fanZoom, forKey: "fanZoom")
+      release()
+    }
+  }
+  @Published private(set) var logging = false
+  @Published var showSettings = false
+  private var log: FileHandle?
+  private var logStart = 0.0
   private var personal = Express()
   @Published var natural = !UserDefaults.standard.bool(forKey: "classic") {
     didSet {
@@ -343,7 +371,7 @@ final class Controller: ObservableObject {
     } else if CommandLine.arguments.contains("--coach") {
       beginCoach()
     } else {
-      note = "Press ⌃⌥⌘G to start control. Esc pauses."
+      note = "Turn it on and raise a hand to begin."
     }
   }
   func toggleControl() {
@@ -355,7 +383,7 @@ final class Controller: ObservableObject {
     pendingControl = true
     trusted = AXIsProcessTrusted()
     if !trusted {
-      note = "Allow AirGrip in Privacy & Security → Accessibility to turn on control."
+      note = "Allow AirGrip in \(Permission.page) to turn it on."
       permission()
     }
     continueControl()
@@ -508,7 +536,7 @@ final class Controller: ObservableObject {
     measure = last
     frames = 0
     state = "Starting camera"
-    note = "Practice only. Your apps and pointer stay untouched."
+    note = "Practice mode. Nothing on your Mac will move."
     if transitions {
       note = "Next saves this case. Retry keeps the attempt. Esc stops. No video or audio."
     }
@@ -570,6 +598,7 @@ final class Controller: ObservableObject {
     }
   }
   func stop() {
+    setLogging(false)
     if coaching {
       saving = movie != nil && live
       movie = nil
@@ -606,7 +635,7 @@ final class Controller: ObservableObject {
     configureAssistant()
     automaticFigma = false
     demo = false
-    note = "Control paused. Practice stays local."
+    note = "Paused. Turn it on when you’re ready."
     if !live {
       points = []
       width = 0
@@ -619,6 +648,9 @@ final class Controller: ObservableObject {
     personal = Express(canvas: canvas)
     swipeRouter = SwipeRouter()
     zoomReady = false
+    dial.reset()
+    dialBalance = 0
+    dialHUD.hide()
     desktop.end()
     desktop.clearStroke()
     actionPose = nil
@@ -631,7 +663,7 @@ final class Controller: ObservableObject {
     owner = desktop.front
     pendingControl = false
     refreshTarget()
-    note = "Focus your app, then show an open palm. Esc pauses."
+    note = "Click the window you want to use. Esc pauses."
   }
   func resetScene() {
     release()
@@ -655,6 +687,9 @@ final class Controller: ObservableObject {
       return
     }
 
+    writeLog(hands, t)
+    if useDial && usingNatural && !coaching && !transitions && !demo && readDial(hands, t) { return }
+
     let smoothFan = canvas && !singleSteps && zoomScale > 0
     let appFan = !canvas && enabled && usingNatural && profile == .windows
     if personal.canvas != canvas || personal.continuousFan != smoothFan { release() }
@@ -669,13 +704,26 @@ final class Controller: ObservableObject {
     let wasDragging = personal.active == .fist
     let verticalStage = enabled && usingNatural && wasDragging && !canvas
       ? personal.verticalStage : "none"
+    let grips =
+      useFist && usingNatural && !coaching && !transitions
+      ? fist.read(hands, time: t, grabbing: personal.active == .fist) : hands
     var actions =
       usingNatural
       ? personal.read(
-        hands, time: t, gain: gain, backup: backup,
+        grips, time: t, gain: gain, backup: backup,
         windowThrows: enabled && profile == .windows && !canvas && flingEnabled,
         backupAge: view.map { zoomFrame ? abs(t - $0.time) : max(0, t - $0.time) } ?? 0)
       : engine.read(h, time: t, gain: gain)
+    let quietFan = useDial && !fanZoom && !coaching && !transitions
+    if quietFan && usingNatural && personal.singleZoomStep != nil, let i = actions.lastIndex(where: {
+      if case .zoom = $0 { return true }
+      return false
+    }) {
+      // Drop only the older one-hand zoom. Keep any release that came first.
+      let from = i > 0 && actions[i - 1] == .begin(.pinch) ? i - 1 : i
+      let to = i + 1 < actions.count && actions[i + 1] == .end ? i + 1 : i
+      actions.removeSubrange(from...to)
+    }
     // Count state transitions only. A candidate posture is not proof of intent.
     if enabled && usingNatural {
       if !personal.zoomEvidence.isEmpty {
@@ -746,12 +794,16 @@ final class Controller: ObservableObject {
     if enabled && usingNatural && personal.wristMoved { wristMoves += 1 }
     if enabled && usingNatural && personal.backupMoved { backupMoves += 1 }
     if enabled && usingNatural && personal.assisted { assistedFrames += 1 }
-    let readyForZoom = usingNatural && (personal.zoomReady || personal.fanReady)
+    let readyForZoom = usingNatural && !quietFan && (personal.zoomReady || personal.fanReady)
     if zoomReady != readyForZoom {
       zoomReady = readyForZoom
     }
     if usingNatural {
       points = personal.selected
+      // Draw the hand the camera saw, not the one adjusted for a fist grab.
+      if points.count == 21, let seen = hands.first(where: { $0.count == 21 && $0[0] == points[0] }) {
+        points = seen
+      }
       if let current = Hand(points) {
 
         width = Int(current.size)
@@ -879,6 +931,113 @@ final class Controller: ObservableObject {
       state = issue ?? "Open palm to arm"
     }
   }
+  // Returns true while the dial owns the hand, so nothing else can react to it.
+  private func readDial(_ hands: [Joints], _ t: Double) -> Bool {
+    let wasActive = dial.active
+    let free = personal.active == nil && actionPose == nil && personal.label != "Two-hand zoom"
+    let change = dial.read(hands, time: t, allowed: free)
+    guard dial.holding(t) else {
+      if wasActive { dialHUD.hide() }
+      return false
+    }
+    if dial.active && !wasActive {
+      let started = dial
+      release()
+      dial = started
+      dialTarget = enabled && canvas ? desktop.zoomTarget : nil
+    }
+    if wasActive && !dial.active {
+      dialBalance = 0
+      dialHUD.hide()
+      desktop.end()
+      showReleaseUntil = t + 0.26
+    }
+    zoomReady = dial.active
+    state = dial.active ? "Zoom dial" : dial.arming ? "Hold the sign" : "Released"
+    shape = !dial.active ? "OK sign"
+      : dial.speed > 0.15 ? "Zoom in" : dial.speed < -0.15 ? "Zoom out" : "Raise or lower"
+    if enabled && dial.active { dialHUD.show(speed: dial.speed, on: true, target: dialTarget) }
+    guard change != 0 else { return true }
+
+    zoom = max(0.35, min(2.8, zoom * exp(change * 0.55)))
+    counts[change > 0 ? "in" : "out", default: 0] = 1
+    guard enabled else { return true }
+
+    desktop.zoomScale = zoomScale
+    var step = 0
+    var pixels = 0.0
+    if canvas && zoomScale > 0 {
+      // Figma zooms gradually. Carry what one event cannot hold.
+      dialBalance += change * 150
+      pixels = max(-60, min(60, dialBalance)).rounded(.towardZero)
+      guard pixels != 0 else { return true }
+      dialBalance -= pixels
+      step = pixels > 0 ? 1 : -1
+    } else {
+      // Other apps only have zoom steps, so send one for each stretch of travel.
+      let size = 0.24
+      if dialBalance * change < 0 { dialBalance = 0 }
+      dialBalance = max(-3 * size, min(3 * size, dialBalance + change))
+      guard abs(dialBalance) >= size, t - dialStepAt >= 0.12 else { return true }
+      step = dialBalance > 0 ? 1 : -1
+      dialBalance -= Double(step) * size
+      dialStepAt = t
+    }
+    desktop.controlZoom = canvas && controlWheel
+    for action in [Action.begin(.pinch), .zoom(step), .end] {
+      if let reason = desktop.perform(action, profile, time: t, zoomPixels: pixels) {
+        pause()
+        note = reason
+        return true
+      }
+    }
+    singleZoomSteps += 1
+    if step > 0 { singleIn += 1 } else { singleOut += 1 }
+    return true
+  }
+
+  // Optional and off by default: hand positions only, no picture, for tuning.
+  func setLogging(_ on: Bool) {
+    if !on {
+      guard logging else { return }
+      try? log?.close()
+      log = nil
+      logging = false
+      return
+    }
+    guard !logging, live else { return }
+    let folder = URL.moviesDirectory.appending(path: "AirGrip").appending(path: "Live")
+    let file = folder.appending(path: "hands-\(Int(Date().timeIntervalSince1970)).jsonl")
+    try? FileManager.default.createDirectory(
+      at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+    guard
+      FileManager.default.createFile(
+        atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]),
+      let handle = try? FileHandle(forWritingTo: file)
+    else {
+      note = "Cannot save hand positions in Movies."
+      return
+    }
+    log = handle
+    logStart = now
+    logging = true
+    note = "Saving hand positions, no video. Stops after 5 minutes."
+  }
+  private func writeLog(_ hands: [Joints], _ t: Double) {
+    guard logging, let log else { return }
+    if now - logStart > 300 {
+      setLogging(false)
+      return
+    }
+    let row: [String: Any] = [
+      "t": t, "dial": dial.active ? 1 : dial.arming ? 0.5 : 0, "state": state,
+      "grab": personal.active == .fist, "canvas": canvas, "on": enabled,
+      "hands": hands.map { h in h.map { [$0?.x ?? -1, $0?.y ?? -1] } },
+    ]
+    guard var data = try? JSONSerialization.data(withJSONObject: row) else { return }
+    data.append(10)
+    try? log.write(contentsOf: data)
+  }
   func play() {
     if demo {
       pause()
@@ -988,11 +1147,11 @@ extension Controller {
     let filming = film
     let timing = manual || (!film && CommandLine.arguments.contains("--transitions"))
     guard timing || filming || CommandLine.arguments.contains("--coach"), !coaching else { return }
-    guard let screen = NSScreen.screens.first(where: { $0.localizedName.contains("LG") }),
-      let cam = cameras.first(where: { $0.localizedName.lowercased().contains("c922") }),
-      let win = NSApp.windows.first(where: { $0.title == "AirGrip" })
+    guard let screen = NSScreen.screens.max(by: { $0.frame.width < $1.frame.width }),
+      let cam = cameras.first(where: { $0.uniqueID == selected }) ?? cameras.first,
+      let win = NSApp.windows.first(where: { $0.title.hasPrefix("AirGrip") })
     else {
-      note = "Connect the LG and C922 first."
+      note = "Connect a camera first."
       return
     }
     let r = screen.visibleFrame

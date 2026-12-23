@@ -4,8 +4,8 @@ import SwiftUI
 // A small ring beside the pointer while the zoom dial is on. It ignores the
 // mouse and never takes focus from the app being zoomed.
 private struct DialRing: View {
-  private let inward = Color(red: 0.39, green: 0.91, blue: 0.77)
-  private let outward = Color(red: 0.65, green: 0.61, blue: 1)
+  private let inward = Color(red: 1, green: 0.42, blue: 0.27)
+  private let outward = Color(red: 1, green: 0.77, blue: 0.38)
   let speed: Double
   let on: Bool
   init(speed: Double, on: Bool) {

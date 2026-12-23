@@ -450,6 +450,24 @@ final class Desktop {
     // Delay the button-down until intentional travel, to avoid stray clicks.
     return nil
   }
+  // Where a canvas zoom will land, so nothing of ours is drawn on top of it.
+  var zoomTarget: CGPoint? {
+    guard let owner = front, owner != getpid(), let w = focused(owner),
+      let a = attribute(w, kAXPositionAttribute), CFGetTypeID(a) == AXValueGetTypeID(),
+      let b = attribute(w, kAXSizeAttribute), CFGetTypeID(b) == AXValueGetTypeID()
+    else { return nil }
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard AXValueGetValue(a as! AXValue, .cgPoint, &origin),
+      AXValueGetValue(b as! AXValue, .cgSize, &size)
+    else { return nil }
+    let displays = NSScreen.screens.compactMap { screen -> CGRect? in
+      (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber).map {
+        CGDisplayBounds($0.uint32Value)
+      }
+    }
+    return Self.canvasAnchor(CGRect(origin: origin, size: size), displays: displays)
+  }
   func swipe(_ amount: Double, mode: Profile) -> String? {
     guard AXIsProcessTrusted() else { return "Accessibility access required" }
     clearStroke()

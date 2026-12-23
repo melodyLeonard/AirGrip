@@ -1,16 +1,20 @@
+# Practice, recording and tuning
+
+Notes for working on the recognizer. For everyday use, see the [README](../README.md).
+
 ## Sweep distance and browser returns
 
-Keep **Windows + automatic Figma** selected in the hand menu. A recognized Figma tab uses the canvas controls. For long moves pinch and sweep quickly. For fine control hold the pinch steady for half a second, then move slowly. **Figma sweep distance** controls the fast end of the response. Long is the default. For precise placement, slow down briefly before opening your hand. A fast throw followed by opening the hand sends a window to the matching edge or corner within the current display’s visible work area. Figma glides farther in the direction of a fast throw. A hard scroll swipe can coast on release or a quick browser return. New actions, Esc and focus changes cancel momentum. Turn off **Fling windows and coast on swipes** in the hand menu to disable throws and shorten swipe travel.
+Keep **Works with** on **Windows, web pages and Figma** in Settings. A recognized Figma tab uses the canvas controls. For long moves pinch and sweep quickly. For fine control hold the pinch steady for half a second, then move slowly. **Figma sweep distance** controls the fast end of the response. Long is the default. For precise placement, slow down briefly before opening your hand. A fast throw followed by opening the hand sends a window to the matching edge or corner within the current display’s visible work area. Figma glides farther in the direction of a fast throw. A hard scroll swipe can coast on release or a quick browser return. New actions, Esc and focus changes cancel momentum. Turn off **Fling windows and coast on swipes** in the hand menu to disable throws and shorten swipe travel.
 
 On regular browser pages park the pointer over the content. Use a vertical index or flat-hand stroke, then move back promptly and repeat. Quick returns are ignored and update the hand position for the next stroke. Flick upward to move the page up and reveal lower content. Flick downward for the reverse. To switch direction use a clear opposite flick, or rest for about two seconds before a slow stroke. **Browser scroll distance** changes the travel of each stroke. The forced Figma profile overrides normal browser scrolling.
 
 Replay the self-paced session offline with `swiftc Gesture.swift Natural.swift Express.swift Training/MotionBench.swift -o /tmp/airgrip-motion` followed by `/tmp/airgrip-motion /path/to/session.jsonl`. It runs the index case through the page controls and the remaining cases through the Figma recognizer. The median columns compare raw and scaled output of that recognizer on the same track. The figures describe commands sent to applications, not actual document distances.
 
-A hand-only controller for macOS 14 or later. Open **AirGrip.app** and choose **Play demo** for a ten-second walkthrough without camera access. The demo uses simulated hand joints. Starting the camera clears its results.
+A hand-only controller for macOS 14 or later. Open **AirGrip.app** and choose **Settings → Advanced → Watch a demo** for a ten-second walkthrough without camera access. The demo uses simulated hand joints. Starting the camera clears its results.
 
 ## Self-paced gesture test
 
-Choose **Gesture test** with the camera stopped, or launch the closed app with `open AirGrip.app --args --transitions`. The practice test uses the C922, the LG and the Natural recognizer. It leaves desktop control off.
+Open **Settings → Advanced** with the camera stopped and choose **Gesture test**, or launch the closed app with `open AirGrip.app --args --transitions`. The practice test uses the selected camera, your widest display and the Natural recognizer. It leaves desktop control off.
 
 Repeat each movement as often as you like. **Next** or Return accepts the case. **Retry** keeps the previous attempt and starts a fresh one. **Finish** saves the eighth case and stops the camera. Esc stops early. There is no countdown or automatic advancement. Accept a case even if the detector missed a gesture so the miss can be studied.
 
@@ -79,7 +83,7 @@ Build a local replay tool with `swiftc Gesture.swift Replay.swift -o /tmp/airgri
 
 ## Record natural gestures
 
-Choose **Record…** in practice mode with the camera off. **Record 60 seconds** starts two timed rounds on the LG using the C922. Each cue lasts 2.5 seconds and advances even when no pose is recognized. Demonstrate your usual movements. The first round can be used for tuning and the second for checking the result. Escape stops capture early. Wait for the save confirmation before quitting.
+Open **Settings → Advanced** with the camera off and choose **Record…**. **Record 60 seconds** starts two timed rounds on your widest display using the selected camera. Each cue lasts 2.5 seconds and advances even when no pose is recognized. Demonstrate your usual movements. The first round can be used for tuning and the second for checking the result. Escape stops capture early. Wait for the save confirmation before quitting.
 
 Only this recording mode stores full-frame video. Each session creates a private folder under `~/Movies/AirGrip` containing a silent H.264 movie and `gestures.jsonl`. The log includes the intended cue, the current model’s prediction, video time, whether the frame was encoded, and detected hand joints. The cue is an instruction, not a guarantee of the action performed. The video shows everything visible to the webcam. AirGrip does not upload it or automatically delete it. Remove the session folder when no longer needed.
 
