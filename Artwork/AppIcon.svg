@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 256 256"><defs><linearGradient id="bg" x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stop-color="#FFBB54"/><stop offset="0.5" stop-color="#FE5D3B"/><stop offset="1" stop-color="#AB104C"/></linearGradient><linearGradient id="light" x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFD568"/></linearGradient><linearGradient id="ice" x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stop-color="#CCFFFF"/><stop offset="0.5" stop-color="#FFD568"/><stop offset="1" stop-color="#2BA6F2"/></linearGradient><linearGradient id="sun" x1="0%" y1="0%" x2="75%" y2="100%"><stop offset="0" stop-color="#FFE286"/><stop offset="0.5" stop-color="#FF7C63"/><stop offset="1" stop-color="#FF499F"/></linearGradient></defs><rect width="256" height="256" fill="url(#bg)"/><path fill="url(#light)" fill-rule="evenodd" d="M43 124C43 97 64 77 90 77C101 77 110 80 119 89L108 57C102 38 125 31 132 50L147 97L144 51C143 32 167 31 169 50L171 105L183 73C189 56 211 64 205 82L191 137C187 155 192 175 172 195C151 217 112 219 89 200L58 164Q43 149 43 124ZM66 124A24 24 0 1 0 114 124A24 24 0 1 0 66 124Z"/><circle cx="90" cy="124" r="10" fill="#FFF1A8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<clipPath id="c">
+<rect width="1024" height="1024" rx="230"/>
+</clipPath>
+<g transform="translate(92 92) scale(.8203125)">
+<g clip-path="url(#c)">
+<rect width="1024" height="1024" fill="#F2C4A0"/>
+<g stroke="#B23A12" stroke-width="112" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M560 560L520 200"/>
+<path d="M640 580L680 180"/>
+<path d="M836 296L712 604C700 640 704 760 660 850V1100"/>
+</g>
+<path d="M560 520L690 580V1024H490V800Z" fill="#B23A12"/>
+<circle cx="404" cy="664" r="172" fill="#F2C4A0" stroke="#B23A12" stroke-width="112"/>
+<rect x="330" y="602" width="148" height="124" rx="20" fill="#3E1B0E"/>
+</g>
+</g>
+</svg>
