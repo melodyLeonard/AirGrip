@@ -1,3 +1,5 @@
+<img src="Artwork/AppIcon.png" width="104" alt="">
+
 # AirGrip
 
 Move windows, scroll pages, pan a Figma canvas and navigate 3D scenes with a webcam on macOS. Try the gestures in the practice scene before giving AirGrip control of your desktop.
