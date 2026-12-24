@@ -1321,7 +1321,7 @@ struct Express {
       let dt = max(1.0 / 60, t - sample.0)
       let dx = x - (sample.1.x + sample.2.x) * 0.5
       let speed = abs(dx) / (span * dt)
-      if flatTrail.count == 1 && speed > 4.5 && (m.x - w.x) * (dx > 0 ? 1 : -1) > 0.38 * span { enteringPalm = true }
+      if flatTrail.count == 1 && speed > 4.5 && (m.x - w.x) * ((dx > 0 ? 1 : -1) as CGFloat) > 0.38 * span { enteringPalm = true }
       if speed > 2.5 && widestPalm - gap > 0.085 && abs(m.x - w.x) < 0.18 * span {
         enteringPalm = true
       }
@@ -1613,12 +1613,12 @@ struct Express {
         }
       }
       if abs(v.x) > abs(v.y), let c = caught, t - c.last < 0.38,
-        (wrist.x - c.wrist.x) * (v.x > 0 ? 1 : -1) > 1.35 * c.span
+        (wrist.x - c.wrist.x) * ((v.x > 0 ? 1 : -1) as CGFloat) > 1.35 * c.span
       {
         return v
       }
       if abs(v.y) > abs(v.x), let c = verticalGrip, t - c.last < 0.38,
-        (wrist.y - c.w.y) * (v.y > 0 ? 1 : -1) > 0.80 * c.span
+        (wrist.y - c.w.y) * ((v.y > 0 ? 1 : -1) as CGFloat) > 0.80 * c.span
       {
         return v
       }

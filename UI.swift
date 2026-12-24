@@ -175,8 +175,8 @@ struct SceneView: View {
   }
   private var cube: some View {
     Canvas { c, s in
-      let a = 0.58 + d.rotation.x
-      let b = 0.38 + d.rotation.y
+      let a = Double(0.58 + d.rotation.x)
+      let b = Double(0.38 + d.rotation.y)
       let v = (0..<8).map { i -> (CGPoint, Double) in
         let x: Double = i & 1 == 0 ? -1 : 1
         let y: Double = i & 2 == 0 ? -1 : 1
